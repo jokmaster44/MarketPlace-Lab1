@@ -5,6 +5,7 @@ on:
     branches:
       - lab1-draft
       - lab2-tests
+      - lab3-database
       - main
   workflow_dispatch:
 
