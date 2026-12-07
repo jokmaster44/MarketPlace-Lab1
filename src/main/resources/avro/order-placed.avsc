@@ -1,0 +1,16 @@
+{
+  "type": "record",
+  "name": "OrderPlaced",
+  "namespace": "com.cosmocats.marketplace.kafka",
+  "fields": [
+    {"name": "orderId", "type": "string"},
+    {"name": "catNames", "type": {"type": "array", "items": "string"}},
+    {"name": "items", "type": {"type": "array", "items": {
+      "type": "record", "name": "OrderItem", "fields": [
+        {"name": "productId", "type": "long"},
+        {"name": "unitPrice", "type": "string"}
+      ]
+    }}},
+    {"name": "total", "type": "string"}
+  ]
+}

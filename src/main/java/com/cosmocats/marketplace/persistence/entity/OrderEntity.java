@@ -25,6 +25,9 @@ public class OrderEntity {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal total;
 
+    @Column(name = "event_id", unique = true, length = 36)
+    private String eventId;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<OrderItemEntity> items = new ArrayList<>();
 
@@ -35,12 +38,21 @@ public class OrderEntity {
         this.total = total;
     }
 
+    public OrderEntity(BigDecimal total, String eventId) {
+        this.total = total;
+        this.eventId = eventId;
+    }
+
     public Long getId() {
         return id;
     }
 
     public BigDecimal getTotal() {
         return total;
+    }
+
+    public String getEventId() {
+        return eventId;
     }
 
     public List<OrderItemEntity> getItems() {

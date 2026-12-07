@@ -2,6 +2,7 @@ package com.cosmocats.marketplace.controller;
 
 import com.cosmocats.marketplace.service.CategoryNotFoundException;
 import com.cosmocats.marketplace.service.ProductNotFoundException;
+import com.cosmocats.marketplace.kafka.OrderPublishException;
 import java.util.stream.Collectors;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -21,6 +22,11 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+    @ExceptionHandler(OrderPublishException.class)
+    public ProblemDetail handleOrderPublish(OrderPublishException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage());
+    }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleConstraintViolation(DataIntegrityViolationException exception) {

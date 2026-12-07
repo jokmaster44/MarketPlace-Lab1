@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.cosmocats.marketplace.domain.Category;
 import com.cosmocats.marketplace.domain.Order;
+import com.cosmocats.marketplace.domain.OrderLine;
 import com.cosmocats.marketplace.domain.Product;
 import com.cosmocats.marketplace.persistence.repository.OrderRepository;
 import com.cosmocats.marketplace.persistence.repository.ProductRepository;
@@ -35,6 +36,20 @@ class DatabaseIntegrationTest {
     @Autowired private OrderRepository orderRepository;
     @Autowired private ProductRepository productRepository;
     @Autowired private JdbcTemplate jdbc;
+
+    // Test case: A Kafka event is saved once with its purchase-time price.
+    @Test
+    void test_orderEvent_savesOnce_whenKafkaDeliversItAgain() {
+        Product product = products.create(new Product(null, "Star map", new BigDecimal("5.00")));
+        List<OrderLine> lines = List.of(new OrderLine(product.id(), new BigDecimal("4.50")));
+
+        orders.createFromEvent("event-1", lines);
+        orders.createFromEvent("event-1", lines);
+
+        assertEquals(1L, orderRepository.count(), "A repeated event should not add another order");
+        assertEquals(new BigDecimal("4.50"), orderRepository.findAll().getFirst().getTotal(),
+                "The order should keep the price from the event");
+    }
 
     // Test case: Products survive a service read and support create, update and delete in PostgreSQL.
     @Test
