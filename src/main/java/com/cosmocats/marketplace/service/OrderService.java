@@ -1,6 +1,7 @@
 package com.cosmocats.marketplace.service;
 
 import com.cosmocats.marketplace.domain.Order;
+import com.cosmocats.marketplace.domain.OrderLine;
 import com.cosmocats.marketplace.domain.Product;
 import com.cosmocats.marketplace.persistence.entity.OrderEntity;
 import com.cosmocats.marketplace.persistence.entity.OrderItemEntity;
@@ -28,6 +29,23 @@ public class OrderService {
         OrderEntity entity = new OrderEntity(BigDecimal.ZERO);
         replaceItems(entity, order.products());
         return toDomain(orders.saveAndFlush(entity));
+    }
+
+    public void createFromEvent(String eventId, List<OrderLine> lines) {
+        if (orders.existsByEventId(eventId)) {
+            return;
+        }
+        OrderEntity entity = new OrderEntity(BigDecimal.ZERO, eventId);
+        List<OrderItemEntity> items = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
+        for (OrderLine line : lines) {
+            ProductEntity product = products.findById(line.productId())
+                    .orElseThrow(() -> new ProductNotFoundException(line.productId()));
+            items.add(new OrderItemEntity(product, 1, line.unitPrice()));
+            total = total.add(line.unitPrice());
+        }
+        entity.replaceItems(items, total);
+        orders.saveAndFlush(entity);
     }
 
     @Transactional(readOnly = true)
